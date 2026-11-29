@@ -1,126 +1,100 @@
 import { useEffect, useState } from "react";
-import { PageHeader, Pill, VendorCard } from "../components/Ui.jsx";
-import { categories } from "../data.js";
 import { getCurrentUser, getFavourites, getVendors, saveVendor } from "../.config/api.js";
+import { categories } from "../data.js";
+import { PageHeader, Pill, VendorCard } from "../components/Ui.jsx";
 
 const ALL = "All vendors";
+const FILTERS = [ALL, ...categories];
 
 export default function Vendors() {
+  const [vendors, setVendors] = useState([]);
+  const [search, setSearch] = useState("");
   const [category, setCategory] = useState(ALL);
-  const [search, setSearch]     = useState("");
-  const [vendors, setVendors]   = useState([]);
-  const [saved, setSaved]       = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError]       = useState("");
-  const [shown, setShown]       = useState(6);
+  const [signedIn, setSignedIn] = useState(false);
+  const [savedIds, setSavedIds] = useState([]);
+  const [error, setError] = useState("");
 
+  // Reload the list when the search or category changes
   useEffect(() => {
-    let active = true;
-    getVendors({ search, category })
-      .then((items) => {
-        if (active) {
-          setVendors(items);
-          setError("");
-        }
-      })
-      .catch((requestError) => {
-        if (active) setError(requestError.message);
-      })
-      .finally(() => { if (active) setIsLoading(false); });
+    let active = true; // ignores old responses if the user keeps typing
 
+    async function loadVendors() {
+      try {
+        const list = await getVendors({ search, category });
+        if (!active) return;
+        setVendors(list);
+        setError("");
+      } catch (err) {
+        if (active) setError(err.message);
+      }
+    }
+
+    loadVendors();
     return () => { active = false; };
   }, [search, category]);
 
+  // If someone is signed in, load the vendors they have saved
   useEffect(() => {
-    let active = true;
-    getCurrentUser()
-      .then((user) => user ? getFavourites() : { vendors: [] })
-      .then((favourites) => {
-        if (active) setSaved(favourites.vendors.map((vendor) => vendor.id));
-      })
-      .catch((requestError) => {
-        if (active) setError(requestError.message);
-      });
-    return () => { active = false; };
+    async function loadSaved() {
+      try {
+        const user = await getCurrentUser();
+        if (!user) return;
+        const data = await getFavourites();
+        setSignedIn(true);
+        setSavedIds(data.vendors.map((v) => v.id));
+      } catch (err) {
+        setError(err.message);
+      }
+    }
+
+    loadSaved();
   }, []);
 
   async function toggleSave(id) {
-    const shouldSave = !saved.includes(id);
+    const isSaved = savedIds.includes(id);
     try {
-      await saveVendor(id, shouldSave);
-      setSaved((items) => shouldSave ? [...items, id] : items.filter((item) => item !== id));
-      setError("");
-    } catch (requestError) {
-      setError(requestError.message);
+      await saveVendor(id, !isSaved);
+      setSavedIds(isSaved ? savedIds.filter((x) => x !== id) : [...savedIds, id]);
+    } catch (err) {
+      setError(err.message);
     }
   }
 
-  const countLabel =
-    category === ALL
-      ? `${vendors.length} independent makers`
-      : `${vendors.length} ${category.toLowerCase()} makers`;
-
   return (
     <>
-      <PageHeader
-        title="Small businesses. Big Christmas energy."
-        subtitle="Find thoughtful gifts, irresistible treats and the people who make them."
+      <PageHeader title="Meet the makers" subtitle="Browse every stall at the market." />
+
+      <input
+        className="input"
+        type="search"
+        placeholder="Search makers"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        style={{ marginBottom: 16 }}
       />
 
-      {/* Search + filter bar */}
-      <div style={{ display: "flex", gap: 12, marginBottom: 16 }}>
-        <input
-          className="input"
-          style={{ flex: 1, margin: 0 }}
-          placeholder="Search vendors, products or a little inspiration..."
-          value={search}
-          onChange={(e) => { setSearch(e.target.value); setShown(6); }}
-        />
-        <button className="btn btn-light" style={{ whiteSpace: "nowrap" }}>Filters ☰</button>
-      </div>
-
-      {/* Category pills */}
-      <div className="row wrap" style={{ marginBottom: 24, gap: 8 }}>
-        {[ALL, ...categories].map((c) => (
-          <Pill key={c} active={category === c} onClick={() => setCategory(c)}>{c}</Pill>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 24 }}>
+        {FILTERS.map((name) => (
+          <Pill key={name} active={category === name} onClick={() => setCategory(name)}>
+            {name}
+          </Pill>
         ))}
       </div>
 
-      {/* Count + sort */}
-      <div className="row between" style={{ marginBottom: 20 }}>
-        <strong style={{ fontSize: ".95rem" }}>{countLabel}</strong>
-        <span className="muted" style={{ fontSize: ".88rem", cursor: "pointer" }}>Sort by: Recommended ∨</span>
-      </div>
+      {error && <p role="alert" className="muted">{error}</p>}
 
-      {/* Grid */}
-      {error && <p role="alert" className="muted" style={{ marginBottom: 16 }}>{error}</p>}
-      {isLoading && <p className="muted">Loading makers...</p>}
-      <div className="grid-3" style={{ marginBottom: 32 }}>
-        {!isLoading && vendors.slice(0, shown).map((v) => (
-          <VendorCard key={v.id} vendor={v} saved={saved.includes(v.id)} onToggleSave={toggleSave} />
+      <div className="grid-3">
+        {vendors.map((vendor) => (
+          <VendorCard
+            key={vendor.id}
+            vendor={vendor}
+            saved={savedIds.includes(vendor.id)}
+            onToggleSave={signedIn ? toggleSave : undefined}
+          />
         ))}
       </div>
 
-      {!isLoading && vendors.length === 0 && !error && (
-        <p className="muted" style={{ textAlign: "center", padding: "24px 0" }}>
-          No makers found. Try a different search or category.
-        </p>
-      )}
-
-      {/* Load more */}
-      {shown < vendors.length && (
-        <div style={{ textAlign: "center", marginBottom: 24 }}>
-          <button className="btn btn-light" onClick={() => setShown((n) => n + 6)}>
-            Load more makers ↓
-          </button>
-        </div>
-      )}
-
-      <p className="muted" style={{ textAlign: "center", fontSize: ".85rem", marginTop: 8 }}>
-        {shown >= vendors.length
-          ? `You've seen all ${vendors.length} lovely local businesses.`
-          : `You've seen ${Math.min(shown, vendors.length)} of ${vendors.length} lovely local businesses.`}
-      </p>
+      {vendors.length === 0 && !error && <p className="muted">No makers match your search.</p>}
     </>
   );
 }

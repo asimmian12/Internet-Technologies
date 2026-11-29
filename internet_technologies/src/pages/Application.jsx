@@ -13,24 +13,23 @@ export default function Application() {
     contactEmail: "",
   });
   const [error, setError] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [status, setStatus] = useState("idle"); // idle, sending or done
 
-  function update(field, value) {
-    setForm((current) => ({ ...current, [field]: value }));
+  function handleChange(e) {
+    setForm({ ...form, [e.target.name]: e.target.value });
   }
 
-  async function handleSubmit(event) {
-    event.preventDefault();
+  async function handleSubmit(e) {
+    e.preventDefault();
     setError("");
-    setIsSubmitting(true);
+    setStatus("sending");
+
     try {
       await submitVendorApplication(form);
-      setSubmitted(true);
-    } catch (requestError) {
-      setError(requestError.message);
-    } finally {
-      setIsSubmitting(false);
+      setStatus("done");
+    } catch (err) {
+      setError(err.message);
+      setStatus("idle");
     }
   }
 
@@ -40,39 +39,50 @@ export default function Application() {
         title="Become a stallholder."
         subtitle="Tell our market team about your business. They will review your application before your listing appears."
       />
-      {submitted ? (
+
+      {status === "done" ? (
         <div className="card panel">
           <h2>Application received</h2>
-          <p className="muted" style={{ marginTop: 8 }}>You can check its status from your visitor dashboard while the market team reviews it.</p>
-          <Link to="/my-visit" className="btn btn-primary" style={{ marginTop: 18 }}>Back to your visit</Link>
+          <p className="muted">You can check its status from your visitor dashboard while the market team reviews it.</p>
+          <Link to="/my-visit" className="btn btn-primary">Back to your visit</Link>
         </div>
       ) : (
         <form className="card panel" onSubmit={handleSubmit} style={{ display: "grid", gap: 14 }}>
           <label className="field">
             <span>Business name</span>
-            <input className="input" required maxLength="150" value={form.businessName} onChange={(event) => update("businessName", event.target.value)} />
+            <input className="input" name="businessName" value={form.businessName} onChange={handleChange} maxLength="150" required />
           </label>
+
           <label className="field">
             <span>Category</span>
-            <select className="input" value={form.category} onChange={(event) => update("category", event.target.value)}>
-              {categories.map((category) => <option key={category}>{category}</option>)}
+            <select className="input" name="category" value={form.category} onChange={handleChange}>
+              {categories.map((c) => <option key={c}>{c}</option>)}
             </select>
           </label>
+
           <label className="field">
             <span>What do you make or sell?</span>
-            <textarea className="input" required maxLength="4000" rows="5" value={form.description} onChange={(event) => update("description", event.target.value)} />
+            <textarea className="input" name="description" value={form.description} onChange={handleChange} rows="5" required />
           </label>
+
           <label className="field">
             <span>Preferred stall number (optional)</span>
-            <input className="input" maxLength="50" value={form.stallNumber} onChange={(event) => update("stallNumber", event.target.value)} />
+            <input className="input" name="stallNumber" value={form.stallNumber} onChange={handleChange} maxLength="10" />
           </label>
+
           <label className="field">
-            <span>Business contact email (optional)</span>
-            <input className="input" type="email" value={form.contactEmail} onChange={(event) => update("contactEmail", event.target.value)} />
+            <span>Business contact email</span>
+            <input className="input" type="email" name="contactEmail" value={form.contactEmail} onChange={handleChange} required />
           </label>
-          {error && <p role="alert" className="muted">{error} {error.includes("Sign in") && <Link className="link" to="/login">Sign in</Link>}</p>}
-          <button className="btn btn-primary" type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Sending application..." : "Send application"}
+
+          {error && (
+            <p role="alert" className="muted">
+              {error} {error.includes("Sign in") && <Link className="link" to="/login">Sign in</Link>}
+            </p>
+          )}
+
+          <button className="btn btn-primary" type="submit" disabled={status === "sending"}>
+            {status === "sending" ? "Sending application..." : "Send application"}
           </button>
         </form>
       )}

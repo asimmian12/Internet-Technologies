@@ -8,19 +8,10 @@ import ornament from "./assets/market/product-ornament.png";
 import giftBox from "./assets/market/gift-boxes.png";
 import clayMugs from "./assets/market/clay-mugs.png";
 
-export const IMG = {
-  ceramics,
-  candles,
-  bakes,
-  market,
-  bowl,
-  mug,
-  ornament,
-  giftBox,
-  clayMugs,
-};
+export const IMG = { ceramics, candles, bakes, market, bowl, mug, ornament, giftBox, clayMugs };
 
-const MARKET_IMAGES = {
+// Looks up an image by the file name stored in the database
+const imagesByFile = {
   "vendor-kiln.png": ceramics,
   "vendor-candle.png": candles,
   "vendor-bakery.png": bakes,
@@ -35,15 +26,17 @@ const MARKET_IMAGES = {
 export function marketImage(image) {
   if (!image) return market;
   const fileName = image.split("/").pop();
-  return MARKET_IMAGES[fileName] || image;
+  return imagesByFile[fileName] || image;
 }
 
 export const categories = ["Food & drink", "Craft & design", "Gifts & home", "Fashion", "Family"];
 
+const makeStalls = (ids, row, kind) => ids.map((id) => ({ id, row, kind }));
+
 export const stalls = [
-  ...["A8", "A9", "A10", "A11", "A12"].map((id) => ({ id, row: "top", kind: "Makers" })),
-  ...["A13", "A14", "A15", "A16", "A17"].map((id) => ({ id, row: "bottom", kind: "Makers" })),
-  ...["C03", "C04", "C05", "C06", "C07", "C08"].map((id) => ({ id, row: "right", kind: "Food & drink" })),
+  ...makeStalls(["A8", "A9", "A10", "A11", "A12"], "top", "Makers"),
+  ...makeStalls(["A13", "A14", "A15", "A16", "A17"], "bottom", "Makers"),
+  ...makeStalls(["C03", "C04", "C05", "C06", "C07", "C08"], "right", "Food & drink"),
 ];
 
 export const essentials = [

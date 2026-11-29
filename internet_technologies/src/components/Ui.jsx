@@ -1,10 +1,16 @@
 import { Link, NavLink } from "react-router-dom";
 import { marketImage } from "../data.js";
 
-/* ── Logo ─────────────────────────────────────────────────────────────────── */
+const NAV_LINKS = [
+  { to: "/", label: "Home" },
+  { to: "/map", label: "Map" },
+  { to: "/vendors", label: "Vendors" },
+  { to: "/events", label: "Events" },
+];
+
 export function Logo({ light = false }) {
   return (
-    <Link to="/" className={`logo ${light ? "logo-light" : ""}`}>
+    <Link to="/" className={light ? "logo logo-light" : "logo"}>
       <span className="logo-star">✦</span>
       <span>
         <span className="logo-name">paisley</span>
@@ -14,56 +20,52 @@ export function Logo({ light = false }) {
   );
 }
 
-/* ── Navbar ───────────────────────────────────────────────────────────────── */
-const NAV = [
-  { to: "/", label: "Home" },
-  { to: "/map", label: "Map" },
-  { to: "/vendors", label: "Vendors" },
-  { to: "/events", label: "Events" },
-];
-
 export function Navbar() {
   return (
     <header className="navbar">
       <Logo />
       <nav>
-        {NAV.map(({ to, label }) => (
+        {NAV_LINKS.map(({ to, label }) => (
           <NavLink key={to} to={to} end={to === "/"} className="nav-link">
             {label}
           </NavLink>
         ))}
       </nav>
       <div className="row" style={{ gap: 8 }}>
-        <Link to="/login" className="btn btn-light" style={{ fontSize: ".88rem" }}>Sign in</Link>
-        <Link to="/my-visit" className="btn btn-primary">My visit ↗</Link>
+        <Link to="/login" className="btn btn-light" style={{ fontSize: ".88rem" }}>
+          Sign in
+        </Link>
+        <Link to="/my-visit" className="btn btn-primary">
+          My visit ↗
+        </Link>
       </div>
     </header>
   );
 }
 
-/* ── Footer ───────────────────────────────────────────────────────────────── */
 export function Footer() {
   return (
     <footer className="footer">
       <div>
         <span className="footer-brand">paisley</span>
-        <p style={{ opacity: .6, fontSize: ".85rem" }}>A season to come together.</p>
+        <p style={{ opacity: 0.6, fontSize: ".85rem" }}>A season to come together.</p>
       </div>
       <div>
         <nav className="footer-links">
-          {["Plan your visit", "Accessibility", "Contact"].map((t) => (
-            <a key={t} href="#">{t}</a>
-          ))}
+          <a href="#">Plan your visit</a>
+          <a href="#">Accessibility</a>
+          <a href="#">Contact</a>
           <Link to="/apply">Become a stallholder</Link>
           <Link to="/privacy">Privacy notice</Link>
         </nav>
-        <p className="footer-copy">© 2026 Paisley Christmas Market · Prototype privacy notice available</p>
+        <p className="footer-copy">
+          © 2026 Paisley Christmas Market · Prototype privacy notice available
+        </p>
       </div>
     </footer>
   );
 }
 
-/* ── PageHeader ───────────────────────────────────────────────────────────── */
 export function PageHeader({ title, subtitle }) {
   return (
     <div className="page-header">
@@ -73,7 +75,6 @@ export function PageHeader({ title, subtitle }) {
   );
 }
 
-/* ── SectionHeader ────────────────────────────────────────────────────────── */
 export function SectionHeader({ title, linkTo, linkLabel }) {
   return (
     <div className="section-header">
@@ -87,16 +88,18 @@ export function SectionHeader({ title, linkTo, linkLabel }) {
   );
 }
 
-/* ── Pill ─────────────────────────────────────────────────────────────────── */
 export function Pill({ active, onClick, children }) {
   return (
-    <button className={`pill ${active ? "pill-active" : ""}`} onClick={onClick}>
+    <button
+      type="button"
+      className={active ? "pill pill-active" : "pill"}
+      onClick={onClick}
+    >
       {children}
     </button>
   );
 }
 
-/* ── VendorCard ───────────────────────────────────────────────────────────── */
 export function VendorCard({ vendor, saved, onToggleSave }) {
   return (
     <article className="card vendor-card">
@@ -104,7 +107,8 @@ export function VendorCard({ vendor, saved, onToggleSave }) {
         <img src={marketImage(vendor.image)} alt={vendor.name} />
         {onToggleSave && (
           <button
-            className={`heart ${saved ? "saved" : ""}`}
+            type="button"
+            className={saved ? "heart saved" : "heart"}
             aria-label={saved ? "Remove vendor from favourites" : "Save vendor"}
             onClick={() => onToggleSave(vendor.id)}
           >
@@ -114,11 +118,12 @@ export function VendorCard({ vendor, saved, onToggleSave }) {
       </div>
       <div className="card-body">
         <span className="label">{vendor.category}</span>
-        <h3><Link to={`/vendors/${vendor.id}`}>{vendor.name}</Link></h3>
+        <h3>
+          <Link to={`/vendors/${vendor.id}`}>{vendor.name}</Link>
+        </h3>
         <p className="muted">{vendor.blurb}</p>
         <span className="meta">Stall {vendor.stall} · Locally made</span>
       </div>
     </article>
   );
 }
-

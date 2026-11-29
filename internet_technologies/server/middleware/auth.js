@@ -1,34 +1,31 @@
 import jwt from "jsonwebtoken";
 import { findUserById } from "../models/User.js";
 
-export async function authenticate(req, res, next) {
-  const token = req.cookies.authToken;
-  if (!token) {
-    return res.status(401).json({ message: "Sign in to continue." });
-  }
+const signInMessage = { message: "Sign in to continue." };
 
+export async function authenticate(req, res, next) {
   try {
+    const header = req.headers.authorization;
+    const token = header?.startsWith("Bearer ") ? header.slice(7) : req.cookies.authToken;
+    if (!token) return res.status(401).json(signInMessage);
+
     const { userId } = jwt.verify(token, process.env.JWT_SECRET);
     const user = await findUserById(userId);
-    if (!user) {
-      return res.status(401).json({ message: "Sign in to continue." });
-    }
+    if (!user) return res.status(401).json(signInMessage);
 
     req.user = user;
-    return next();
+    next();
   } catch (error) {
-    if (error.name === "JsonWebTokenError" || error.name === "TokenExpiredError") {
-      return res.status(401).json({ message: "Sign in to continue." });
-    }
-    return next(error);
+    if (error instanceof jwt.JsonWebTokenError) return res.status(401).json(signInMessage);
+    next(error);
   }
 }
 
 export function requireRole(...roles) {
   return (req, res, next) => {
-    if (!req.user || !roles.includes(req.user.role)) {
+    if (!roles.includes(req.user?.role)) {
       return res.status(403).json({ message: "You do not have permission to do that." });
     }
-    return next();
+    next();
   };
 }
