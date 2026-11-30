@@ -3,7 +3,7 @@ import { PageHeader, Pill } from "../components/Ui.jsx";
 import { getCurrentUser, getEvents, getFavourites, saveEvent } from "../.config/api.js";
 import { marketImage } from "../data.js";
 
-const TYPES = ["All events", "Live music", "Workshops", "Family fun", "Food & drink"];
+const TYPES = ["All events", "Live music", "Workshops", "Family fun"];
 const WEEKDAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 const smallButton = { padding: "8px 14px" };
 

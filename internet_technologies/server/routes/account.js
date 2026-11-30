@@ -122,6 +122,9 @@ router.post("/vendor-applications", requireRole("visitor"), async (req, res, nex
     }
     return res.status(201).json({ message: "Your application has been sent for review." });
   } catch (error) {
+    if (error.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({ message: "That stall number is already taken." });
+    }
     return next(error);
   }
 });
@@ -216,6 +219,7 @@ router.get("/dashboard", async (req, res, next) => {
     if (role === "stallholder") {
       const [rows] = await pool.execute(
         `SELECT id, business_name AS businessName, application_status AS status,
+                description, contact_email AS contactEmail, website, social_media AS social,
                 stall_number AS stall, profile_views AS profileViews,
                 direction_requests AS directionRequests
          FROM vendors

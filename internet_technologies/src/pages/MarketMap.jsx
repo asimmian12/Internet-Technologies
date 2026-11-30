@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { PageHeader, Pill } from "../components/Ui.jsx";
-import { stalls, essentials, marketImage } from "../data.js";
+import { stalls, essentials, marketImage, categories } from "../data.js";
 import { getVendors, recordDirectionRequest } from "../.config/api.js";
 
-const FILTERS = ["All", "Food & drink", "Gifts & home", "Craft & design"];
+const FILTERS = ["All", ...categories];
 
 export default function MarketMap() {
   const [vendors, setVendors] = useState([]);

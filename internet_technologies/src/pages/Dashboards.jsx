@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import {
   getAnnouncements, getDashboard, getFavourites, getVendorApplications,
-  getMyApplication, createAnnouncement, createEvent, updateVendorApplication,
+  getMyApplication, createAnnouncement, createEvent, updateVendorApplication, updateVendor,
 } from "../.config/api.js";
 import { marketImage } from "../data.js";
 
-const EVENT_TYPES = ["Workshops", "Family fun", "Live music", "Food & drink"];
+const EVENT_TYPES = ["Workshops", "Family fun", "Live music"];
 const emptyAnnouncement = { title: "", message: "", audience: "all" };
 const emptyEvent = { title: "", description: "", date: "", start: "", end: "", place: "", type: "Workshops" };
 
@@ -14,12 +14,14 @@ const emptyEvent = { title: "", description: "", date: "", start: "", end: "", p
 function useLoad(load) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     load().then(setData).catch((err) => setError(err.message));
-  }, []);
+  }, [version]);
 
-  return { data, error };
+  // Call reload() to fetch the data again, for example after saving a form
+  return { data, error, reload: () => setVersion((v) => v + 1) };
 }
 
 // Props that connect an input to one field of a form object
@@ -137,9 +139,83 @@ export function VisitorDashboard() {
   );
 }
 
+const SOCIALS = ["instagram", "facebook", "tiktok"];
+
+// Allows stallholder update their own public profile
+function EditProfile({ vendor, onSaved }) {
+  const [form, setForm] = useState({
+    businessName: vendor.businessName,
+    description: vendor.description,
+    contactEmail: vendor.contactEmail,
+    website: vendor.website || "",
+    ...Object.fromEntries(SOCIALS.map((name) => [name, vendor.social?.[name] || ""])),
+  });
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError("");
+    setNotice("");
+
+    // Keep only the social links that were filled in
+    const social = Object.fromEntries(
+      SOCIALS.filter((name) => form[name].trim()).map((name) => [name, form[name].trim()]),
+    );
+
+    try {
+      await updateVendor(vendor.id, {
+        businessName: form.businessName,
+        description: form.description,
+        contactEmail: form.contactEmail,
+        website: form.website,
+        social: Object.keys(social).length ? social : null,
+      });
+      setNotice("Profile updated.");
+      onSaved();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  return (
+    <section className="card panel" style={{ marginTop: 24 }}>
+      <h2 style={{ marginBottom: 12 }}>Edit your public profile</h2>
+      {error && <p role="alert" className="muted" style={{ marginBottom: 12 }}>{error}</p>}
+      {notice && <p role="status" className="muted" style={{ marginBottom: 12 }}>{notice}</p>}
+
+      <form onSubmit={handleSubmit} className="grid-2">
+        <label className="field">
+          <span>Business name</span>
+          <input className="input" required maxLength="150" {...bind(form, setForm, "businessName")} />
+        </label>
+        <label className="field">
+          <span>Contact email</span>
+          <input className="input" type="email" required {...bind(form, setForm, "contactEmail")} />
+        </label>
+        <label className="field" style={{ gridColumn: "1 / -1" }}>
+          <span>Description</span>
+          <textarea className="input" required rows="4" maxLength="4000" {...bind(form, setForm, "description")} />
+        </label>
+        <label className="field">
+          <span>Website (optional)</span>
+          <input className="input" type="url" maxLength="255" placeholder="https://" {...bind(form, setForm, "website")} />
+        </label>
+        {SOCIALS.map((name) => (
+          <label key={name} className="field">
+            <span style={{ textTransform: "capitalize" }}>{name} (optional)</span>
+            <input className="input" type="url" maxLength="255" placeholder="https://" {...bind(form, setForm, name)} />
+          </label>
+        ))}
+        <button type="submit" className="btn btn-primary" style={{ justifySelf: "start" }}>Save profile</button>
+      </form>
+    </section>
+  );
+}
+
 export function StallholderDashboard() {
   const { user } = useOutletContext();
-  const { data, error } = useLoad(() => Promise.all([getDashboard(), getMyApplication()]));
+  const { data, error, reload } = useLoad(() => Promise.all([getDashboard(), getMyApplication()]));
 
   if (!data) return <Loading error={error} />;
   const [{ vendor }, application] = data;
@@ -180,6 +256,8 @@ export function StallholderDashboard() {
           )}
         </section>
       )}
+
+      {vendor?.status === "approved" && <EditProfile vendor={vendor} onSaved={reload} />}
     </>
   );
 }
@@ -277,7 +355,7 @@ export function OrganiserDashboard() {
           <form onSubmit={publishAnnouncement} style={{ display: "grid", gap: 12 }}>
             <label className="field">
               <span>Title</span>
-              <input className="input" required maxLength="200" {...bind(announcementForm, setAnnouncementForm, "title")} />
+              <input className="input" required maxLength="150" {...bind(announcementForm, setAnnouncementForm, "title")} />
             </label>
             <label className="field">
               <span>Message</span>
@@ -287,8 +365,8 @@ export function OrganiserDashboard() {
               <span>Audience</span>
               <select className="input" {...bind(announcementForm, setAnnouncementForm, "audience")}>
                 <option value="all">Visitors and stallholders</option>
-                <option value="visitor">Visitors</option>
-                <option value="stallholder">Stallholders</option>
+                <option value="visitors">Visitors</option>
+                <option value="stallholders">Stallholders</option>
               </select>
             </label>
             <button type="submit" className="btn btn-primary">Publish announcement</button>
@@ -336,7 +414,7 @@ export function OrganiserDashboard() {
           </label>
           <label className="field" style={{ gridColumn: "1 / -1" }}>
             <span>Description</span>
-            <textarea className="input" rows="3" maxLength="4000" {...bind(eventForm, setEventForm, "description")} />
+            <textarea className="input" required rows="3" maxLength="4000" {...bind(eventForm, setEventForm, "description")} />
           </label>
           <button type="submit" className="btn btn-primary" style={{ justifySelf: "start" }}>Add event</button>
         </form>

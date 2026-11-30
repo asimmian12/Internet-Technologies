@@ -64,6 +64,10 @@ export async function getVendor(id) {
   return result.vendor;
 }
 
+export function updateVendor(id, details) {
+  return request("PUT", `/api/vendors/${id}`, details);
+}
+
 export async function getVendorFeedback(id) {
   const result = await request("GET", `/api/vendors/${id}/feedback`);
   return result.feedback;
