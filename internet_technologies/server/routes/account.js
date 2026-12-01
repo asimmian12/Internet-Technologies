@@ -194,6 +194,11 @@ router.patch("/vendor-applications/:id", requireRole("organiser"), async (req, r
       );
     }
 
+    // A rejected application gives its stall number back so someone else can use it
+    if (status === "rejected") {
+      await connection.execute("UPDATE vendors SET stall_number = NULL WHERE id = ?", [id]);
+    }
+
     await connection.commit();
     return res.json({ message: `Application ${status}.` });
   } catch (error) {

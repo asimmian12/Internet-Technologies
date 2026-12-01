@@ -34,3 +34,12 @@ export async function findUserById(id) {
 
   return addName(rows[0]);
 }
+
+export async function getPasswordHash(id) {
+  const [rows] = await pool.execute("SELECT password_hash AS passwordHash FROM users WHERE id = ?", [id]);
+  return rows[0]?.passwordHash ?? null;
+}
+
+export async function setPasswordHash(id, passwordHash) {
+  await pool.execute("UPDATE users SET password_hash = ? WHERE id = ?", [passwordHash, id]);
+}

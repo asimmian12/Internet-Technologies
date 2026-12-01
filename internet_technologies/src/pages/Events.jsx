@@ -40,7 +40,9 @@ function Timeline({ events }) {
   }, []);
 
   const dates = [...new Set(events.map((event) => event.date))].sort();
-  const list = eventsOn(events, selectedDate).filter(
+  // If a search hides the chosen day, show the first day that still has events
+  const activeDate = dates.includes(selectedDate) ? selectedDate : dates[0] || "";
+  const list = eventsOn(events, activeDate).filter(
     (event) => type === "All events" || event.type === type
   );
 
@@ -61,7 +63,7 @@ function Timeline({ events }) {
         {dates.map((date) => (
           <button
             key={date}
-            className={`day-btn ${selectedDate === date ? "day-active" : ""}`}
+            className={`day-btn ${activeDate === date ? "day-active" : ""}`}
             onClick={() => setSelectedDate(date)}
           >
             <small>{formatDate(date, { weekday: "short" }).toUpperCase()}</small>
@@ -79,8 +81,8 @@ function Timeline({ events }) {
       </div>
 
       <h2 className="event-day-title">
-        {selectedDate
-          ? formatDate(selectedDate, { weekday: "long", day: "numeric", month: "long" })
+        {activeDate
+          ? formatDate(activeDate, { weekday: "long", day: "numeric", month: "long" })
           : "Market schedule"}
       </h2>
       <p className="muted" style={{ marginBottom: 24 }}>
@@ -201,6 +203,7 @@ export default function Events() {
   const [events, setEvents] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     getEvents()
@@ -208,6 +211,12 @@ export default function Events() {
       .catch((err) => setError(err.message))
       .finally(() => setIsLoading(false));
   }, []);
+
+  // Search looks at the name, description, venue and category
+  const words = search.trim().toLowerCase();
+  const visibleEvents = events.filter((event) =>
+    `${event.title} ${event.desc} ${event.place} ${event.type}`.toLowerCase().includes(words)
+  );
 
   return (
     <>
@@ -247,10 +256,20 @@ export default function Events() {
         </div>
       </div>
 
+      <input
+        className="input"
+        type="search"
+        aria-label="Search events"
+        placeholder="Search events by name, activity or place"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        style={{ marginBottom: 24 }}
+      />
+
       {error && <p role="alert" className="muted">{error}</p>}
       {isLoading && <p className="muted">Loading the event schedule...</p>}
-      {!isLoading && view === "Timeline" && <Timeline events={events} />}
-      {!isLoading && view === "Calendar" && <CalendarView events={events} />}
+      {!isLoading && view === "Timeline" && <Timeline events={visibleEvents} />}
+      {!isLoading && view === "Calendar" && <CalendarView events={visibleEvents} />}
     </>
   );
 }

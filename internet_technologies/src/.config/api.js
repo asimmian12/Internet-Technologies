@@ -48,6 +48,14 @@ export async function getCurrentUser() {
   return result?.user ?? null;
 }
 
+export function forgotPassword(email) {
+  return request("POST", "/api/auth/forgot-password", { email });
+}
+
+export function resetPassword(token, password) {
+  return request("POST", "/api/auth/reset-password", { token, password });
+}
+
 // Vendors
 
 export async function getVendors({ search, category } = {}) {
@@ -122,6 +130,22 @@ export async function getAnnouncements() {
 
 export function createAnnouncement(announcement) {
   return request("POST", "/api/account/announcements", announcement);
+}
+
+// Messages
+
+export async function getMessages() {
+  const result = await request("GET", "/api/messages");
+  return result.messages;
+}
+
+export async function getMessageRecipients() {
+  const result = await request("GET", "/api/messages/recipients");
+  return result.recipients;
+}
+
+export function sendMessage(message) {
+  return request("POST", "/api/messages", message);
 }
 
 // Vendor applications

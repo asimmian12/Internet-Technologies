@@ -32,6 +32,7 @@ router.post("/", authenticate, requireRole("organiser"), async (req, res, next) 
 
   const isValid =
     title && title.length <= 150 &&
+    description &&
     place && place.length <= 150 &&
     type &&
     isValidDate(date) &&
@@ -40,7 +41,7 @@ router.post("/", authenticate, requireRole("organiser"), async (req, res, next) 
     image.length <= 500;
 
   if (!isValid) {
-    return res.status(400).json({ message: "Enter a valid title, date, time, venue and event category." });
+    return res.status(400).json({ message: "Enter a valid title, description, date, time, venue and event category." });
   }
 
   try {

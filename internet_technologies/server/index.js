@@ -7,6 +7,7 @@ import vendorRoutes from "./routes/vendors.js";
 import eventRoutes from "./routes/events.js";
 import accountRoutes from "./routes/account.js";
 import marketRoutes from "./routes/market.js";
+import messageRoutes from "./routes/messages.js";
 
 const required = ["MYSQL_HOST", "MYSQL_USER", "MYSQL_DATABASE", "JWT_SECRET"];
 const missing = required.filter((name) => !process.env[name]);
@@ -25,6 +26,7 @@ app.use("/api/vendors", vendorRoutes);
 app.use("/api/events", eventRoutes);
 app.use("/api/account", accountRoutes);
 app.use("/api/market", marketRoutes);
+app.use("/api/messages", messageRoutes);
 
 app.use((error, _req, res, next) => {
   console.error(error);

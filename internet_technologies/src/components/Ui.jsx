@@ -55,6 +55,7 @@ export function Footer() {
           <a href="#">Plan your visit</a>
           <a href="#">Accessibility</a>
           <a href="#">Contact</a>
+          <Link to="/faq">FAQ</Link>
           <Link to="/apply">Become a stallholder</Link>
           <Link to="/privacy">Privacy notice</Link>
         </nav>

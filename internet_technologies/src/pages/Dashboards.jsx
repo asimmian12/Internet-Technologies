@@ -3,6 +3,7 @@ import { Link, useOutletContext } from "react-router-dom";
 import {
   getAnnouncements, getDashboard, getFavourites, getVendorApplications,
   getMyApplication, createAnnouncement, createEvent, updateVendorApplication, updateVendor,
+  getMessages, getMessageRecipients, sendMessage,
 } from "../.config/api.js";
 import { marketImage } from "../data.js";
 
@@ -78,7 +79,7 @@ export function VisitorDashboard() {
       </div>
 
       <div className="two-col">
-        <section className="card panel">
+        <section className="card panel" id="favourites">
           <div className="panel-head">
             <h2>Your favourite makers</h2>
             <Link to="/vendors" className="link">Explore makers →</Link>
@@ -96,7 +97,7 @@ export function VisitorDashboard() {
             : <p className="muted">Save a maker from the <Link className="link" to="/vendors">vendor directory</Link> to see them here.</p>}
         </section>
 
-        <section className="card panel">
+        <section className="card panel" id="saved-events">
           <div className="panel-head">
             <h2>Your saved events</h2>
             <Link to="/events" className="link">Full schedule →</Link>
@@ -116,7 +117,7 @@ export function VisitorDashboard() {
         </section>
       </div>
 
-      <section className="card panel" style={{ marginTop: 24 }}>
+      <section className="card panel" style={{ marginTop: 24 }} id="notifs">
         {application && (
           <div style={{ marginBottom: 20 }}>
             <h2>Stallholder application</h2>
@@ -139,9 +140,86 @@ export function VisitorDashboard() {
   );
 }
 
+// Private messages between stallholders and organisers
+function Messages() {
+  const [messages, setMessages] = useState([]);
+  const [recipients, setRecipients] = useState([]);
+  const [form, setForm] = useState({ recipientId: "", body: "" });
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  async function loadMessages() {
+    try {
+      setMessages(await getMessages());
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  useEffect(() => {
+    loadMessages();
+    getMessageRecipients().then(setRecipients).catch((err) => setError(err.message));
+  }, []);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError("");
+    setNotice("");
+    try {
+      await sendMessage({ recipientId: Number(form.recipientId), body: form.body });
+      setForm({ ...form, body: "" });
+      setNotice("Message sent.");
+      loadMessages();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  return (
+    <section className="card panel" style={{ marginTop: 24 }} id="messages">
+      <h2 style={{ marginBottom: 12 }}>Messages</h2>
+      {error && <p role="alert" className="muted" style={{ marginBottom: 12 }}>{error}</p>}
+      {notice && <p role="status" className="muted" style={{ marginBottom: 12 }}>{notice}</p>}
+
+      <form onSubmit={handleSubmit} style={{ display: "grid", gap: 10, maxWidth: 560 }}>
+        <label className="field">
+          <span>To</span>
+          <select className="input" required {...bind(form, setForm, "recipientId")}>
+            <option value="">Choose a person</option>
+            {recipients.map((person) => (
+              <option key={person.id} value={person.id}>{person.name}</option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>Message</span>
+          <textarea className="input" required rows="3" maxLength="2000" {...bind(form, setForm, "body")} />
+        </label>
+        <button type="submit" className="btn btn-primary" style={{ justifySelf: "start" }}>Send message</button>
+      </form>
+
+      <div style={{ display: "grid", gap: 12, marginTop: 20 }}>
+        {messages.map((message) => (
+          <article key={message.id} style={{ borderTop: "1px solid var(--border)", paddingTop: 12 }}>
+            <strong>
+              {message.sentByMe ? "To" : "From"} {message.otherName}
+              {!message.sentByMe && !message.readAt && " · New"}
+            </strong>
+            <small className="muted" style={{ display: "block" }}>
+              {new Date(message.sentAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
+            </small>
+            <p className="muted">{message.body}</p>
+          </article>
+        ))}
+        {messages.length === 0 && <p className="muted">No messages yet.</p>}
+      </div>
+    </section>
+  );
+}
+
 const SOCIALS = ["instagram", "facebook", "tiktok"];
 
-// Allows stallholder update their own public profile
+// Lets a stallholder update their own public profile
 function EditProfile({ vendor, onSaved }) {
   const [form, setForm] = useState({
     businessName: vendor.businessName,
@@ -179,7 +257,7 @@ function EditProfile({ vendor, onSaved }) {
   }
 
   return (
-    <section className="card panel" style={{ marginTop: 24 }}>
+    <section className="card panel" style={{ marginTop: 24 }} id="profile">
       <h2 style={{ marginBottom: 12 }}>Edit your public profile</h2>
       {error && <p role="alert" className="muted" style={{ marginBottom: 12 }}>{error}</p>}
       {notice && <p role="status" className="muted" style={{ marginBottom: 12 }}>{notice}</p>}
@@ -230,7 +308,7 @@ export function StallholderDashboard() {
       />
 
       {vendor ? (
-        <section className="card panel">
+        <section className="card panel" id="applications">
           <h2>{vendor.businessName}</h2>
           <p className="muted" style={{ marginTop: 6 }}>Application status: <strong>{vendor.status}</strong></p>
           {vendor.status === "approved"
@@ -242,7 +320,7 @@ export function StallholderDashboard() {
             : <p className="muted" style={{ marginTop: 12 }}>The market team will review your application. Your business will appear publicly once it is approved.</p>}
         </section>
       ) : (
-        <section className="card panel">
+        <section className="card panel" id="applications">
           <h2>{application ? "Your application" : "Apply to join the market"}</h2>
           <p className="muted" style={{ marginTop: 8 }}>
             {application
@@ -258,6 +336,8 @@ export function StallholderDashboard() {
       )}
 
       {vendor?.status === "approved" && <EditProfile vendor={vendor} onSaved={reload} />}
+
+      <Messages />
     </>
   );
 }
@@ -331,7 +411,7 @@ export function OrganiserDashboard() {
       </div>
 
       <div className="two-col">
-        <section className="card panel">
+        <section className="card panel" id="approvals">
           <h2 style={{ marginBottom: 12 }}>Vendor applications</h2>
           {applications.length
             ? <div style={{ display: "grid", gap: 16 }}>
@@ -419,6 +499,8 @@ export function OrganiserDashboard() {
           <button type="submit" className="btn btn-primary" style={{ justifySelf: "start" }}>Add event</button>
         </form>
       </section>
+
+      <Messages />
     </>
   );
 }
