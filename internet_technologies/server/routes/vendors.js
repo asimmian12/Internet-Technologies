@@ -8,7 +8,7 @@ const router = Router();
 
 // Express 5 automatically passes errors from async routes
 // to the error-handling middleware.
-// This means we do not need to add try/catch to every route.
+// This means I do not need to add try/catch to every route.
 
 // Check the vendor ID whenever a route contains :id.
 // This runs before the route handler.

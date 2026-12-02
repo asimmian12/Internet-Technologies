@@ -68,7 +68,7 @@ router.post("/", authenticate, requireRole("organiser"), async (req, res, next) 
   try {
     // Add the new event to the database.
     // The SELECT statement finds the category ID using its name.
-    // This means we can save the category ID without looking it up separately.
+    // This means I can save the category ID without looking it up separately.
     const [result] = await pool.execute(
       `INSERT INTO events
          (name, description, event_date, start_time, end_time, venue_name, category_id, image_url)

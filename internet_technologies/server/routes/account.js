@@ -1,7 +1,7 @@
-// Import Express Router so we can create routes for this part of the application.
+// Import Express Router so I can create routes for this part of the application.
 import { Router } from "express";
 
-// Import the database connection so we can run SQL queries.
+// Import the database connection so I can run SQL queries.
 import { pool } from "../config/database.js";
 
 // Import middleware to check whether a user is logged in and has the correct role.

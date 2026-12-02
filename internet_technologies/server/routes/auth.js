@@ -1,17 +1,7 @@
-// Import Express Router so I can create routes for authentication.
 import { Router } from "express";
-
-// Import bcryptjs to securely hash passwords and compare them during login.
 import bcrypt from "bcryptjs";
-
-// Import jsonwebtoken to create and verify authentication tokens.
 import jwt from "jsonwebtoken";
-
-// Import functions from the User model to create and find users
-// and retrieve or update their password hashes.
 import { createUser, findUserByEmail, getPasswordHash, setPasswordHash } from "../models/User.js";
-
-// Import authentication middleware to check whether a user is logged in.
 import { authenticate } from "../middleware/auth.js";
 
 // Create a new router to hold the authentication routes.

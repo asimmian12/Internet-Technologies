@@ -1,5 +1,5 @@
 // Import the MySQL2 library so the application can connect to a MySQL database.
-// The promise version allows us to use async/await when working with the database.
+// The promise version allows me to use async/await when working with the database.
 import mysql from "mysql2/promise";
 
 // Create and export a connection pool so other files can use it
