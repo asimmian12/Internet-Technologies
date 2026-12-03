@@ -27,6 +27,11 @@ export const pool = mysql.createPool({
   // If MYSQL_DATABASE is not set, use internet_technologies.
   database: process.env.MYSQL_DATABASE || "internet_technologies",
 
+  // If MYSQL_SSL is set to "true" in the environment variables, use SSL to connect to the database.
+  // The rejectUnauthorized: false option allows the application to connect to a database with a self-signed SSL certificate.
+  // If MYSQL_SSL is not set to "true", do not use SSL when connecting to the database.
+  ssl: process.env.MYSQL_SSL === "true" ? { rejectUnauthorized: false } : undefined,
+  
   // Set the maximum number of database connections that can be open at once.
   // This allows multiple database operations to share the connection pool.
   connectionLimit: 10,
