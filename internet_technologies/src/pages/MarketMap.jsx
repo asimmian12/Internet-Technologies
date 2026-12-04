@@ -273,14 +273,18 @@ export default function MarketMap() {
                 allowFullScreen
                 src="https://www.google.com/maps?q=Paisley+Abbey&output=embed"
               />
-              <a
+              <button
                 className="btn btn-primary"
-                href="https://www.google.com/maps/search/?api=1&query=Paisley+Abbey"
-                target="_blank"
-                rel="noopener noreferrer"
+                onClick={() =>
+                  window.open(
+                    "https://www.google.com/maps/search/?api=1&query=Paisley+Abbey",
+                    "_blank",
+                    "noopener,noreferrer"
+                  )
+                }
               >
                 Open in Google Maps
-              </a>
+              </button>
               <button
                 className="btn btn-light"
                 onClick={() => setShowRoute(false)}
