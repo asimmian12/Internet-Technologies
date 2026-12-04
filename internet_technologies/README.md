@@ -21,7 +21,7 @@ Registration and login store password hashes in MySQL and use an HTTP-only sessi
 To create an organiser account, register it through the website and change that account's role in MySQL:
 
 ```sql
-UPDATE users SET role = 'organiser' WHERE email = 'organiser@example.com';
+UPDATE users SET role = 'organiser' WHERE email = 'nfmian@outlook.com';
 ```
 
 Only assign the organiser role to trusted accounts. Stallholder access is granted after an organiser approves an application.

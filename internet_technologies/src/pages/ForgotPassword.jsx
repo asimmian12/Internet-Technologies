@@ -71,7 +71,7 @@ export default function ForgotPassword() {
             label="Email address"
             type="email"
             name="email"
-            placeholder="you@example.com"
+            placeholder="asim.mian1234@gmail.com"
             value={email}
             // Update the email state whenever the user types.
             onChange={(e) => setEmail(e.target.value)}
