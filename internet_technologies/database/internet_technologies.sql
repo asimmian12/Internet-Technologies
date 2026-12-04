@@ -191,8 +191,9 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `first_name`, `last_name`, `email`, `auth_provider`, `password_hash`, `role`, `created_at`, `notification_preferences`, `marketing_consent`, `analytics_consent`, `consent_updated_at`) VALUES
-(1, 'Demo', 'Stallholder', 'stallholder@example.com', 'password', 'no-login-placeholder', 'stallholder', '2026-11-29 11:42:18', NULL, 0, 0, NULL),
-(2, 'Asim', 'Mian', 'asim.mian7878@gmail.com', 'password', '$2b$12$abWi/2MevnYlisXEyaGRk.W5HPYAoQ3JbHutWANwa8mbBj.QZdbe.', 'visitor', '2026-11-29 12:37:53', NULL, 0, 0, NULL);
+(2, 'Asim', 'Mian', 'asim.mian7878@gmail.com', 'password', '$2b$12$abWi/2MevnYlisXEyaGRk.W5HPYAoQ3JbHutWANwa8mbBj.QZdbe.', 'visitor', '2026-11-29 12:37:53', NULL, 0, 0, NULL),
+(3, 'David', 'Johnson', 'david.johnson1197@outlook.com', 'password', '$2b$12$jGCeUaCTOgcVDhmrcfwXXOvOBNolZaG6RawtVwZKcM7IoVITybv0q', 'stallholder', '2026-12-04 10:04:13', NULL, 0, 0, NULL),
+(4, 'Nuzhat', 'Mian', 'nfmian@outlook.com', 'password', '$2b$12$jGCeUaCTOgcVDhmrcfwXXOvOBNolZaG6RawtVwZKcM7IoVITybv0q', 'organiser', '2026-12-04 10:04:13', NULL, 0, 0, NULL);
 
 -- --------------------------------------------------------
 
@@ -222,10 +223,10 @@ CREATE TABLE `vendors` (
 --
 
 INSERT INTO `vendors` (`id`, `owner_id`, `business_name`, `category_id`, `description`, `stall_number`, `contact_email`, `website`, `social_media`, `application_status`, `payment_status`, `profile_views`, `direction_requests`, `created_at`) VALUES
-(1, 1, 'Kiln & Kind', 1, 'Hand-thrown ceramics for everyday rituals.', 'A12', 'kiln@example.com', NULL, NULL, 'approved', 'not_required', 6, 0, '2026-11-29 11:42:18'),
-(2, 1, 'The Wee Candle Co.', 2, 'Small-batch candles. A little Scottish glow.', 'A9', 'candles@example.com', NULL, NULL, 'approved', 'not_required', 2, 0, '2026-11-29 11:42:18'),
-(3, 1, 'Sugar & Spice', 3, 'Fresh bakes and a very merry sweet tooth.', 'C08', 'bakes@example.com', NULL, NULL, 'approved', 'not_required', 0, 0, '2026-11-29 11:42:18'),
-(4, 1, 'Clay & Gather', 1, 'Beautiful objects, thoughtfully made.', 'A16', 'clay@example.com', NULL, NULL, 'approved', 'not_required', 8, 0, '2026-11-29 11:42:18');
+(1, 3, 'Kiln & Kind', 1, 'Hand-thrown ceramics for everyday rituals.', 'A12', 'kiln@example.com', NULL, NULL, 'approved', 'not_required', 6, 0, '2026-11-29 11:42:18'),
+(2, 3, 'The Wee Candle Co.', 2, 'Small-batch candles. A little Scottish glow.', 'A9', 'candles@example.com', NULL, NULL, 'approved', 'not_required', 2, 0, '2026-11-29 11:42:18'),
+(3, 3, 'Sugar & Spice', 3, 'Fresh bakes and a very merry sweet tooth.', 'C08', 'bakes@example.com', NULL, NULL, 'approved', 'not_required', 0, 0, '2026-11-29 11:42:18'),
+(4, 3, 'Clay & Gather', 1, 'Beautiful objects, thoughtfully made.', 'A16', 'clay@example.com', NULL, NULL, 'approved', 'not_required', 8, 0, '2026-11-29 11:42:18');
 
 -- --------------------------------------------------------
 
