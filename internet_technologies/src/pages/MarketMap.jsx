@@ -250,21 +250,50 @@ export default function MarketMap() {
             </div>
           </div>
 
-          {/* Show the route if directions have been requested. */}
+          {/* Show the directions route if the visitor has requested it. */}
           {showRoute ? (
             <div className="route-card">
-              <h3>6 min walk · 420 m</h3>
-              <p className="muted">
-                Main gate → Abbey Close → Makers' Lane<br />
-                Step-free route to {vendor.name}, stall {selected}
-              </p>
 
-              {/* Hide the route when the visitor presses this button. */}
-              <button className="btn btn-light" onClick={() => setShowRoute(false)}>Hide route</button>
+              <h3>Directions to {vendor.name}</h3>
+              {/* Instructions for using the directions feature */}
+              <p className="muted">
+                Open turn-by-turn navigation using Google Maps.
+              </p>
+              {/* Button to open directions in Google Maps */}
+              <iframe
+                title="Paisley Abbey Directions"
+                width="100%"
+                height="300"
+                style={{
+                  border: 0,
+                  borderRadius: "12px",
+                  marginBottom: "1rem",
+                }}
+                loading="lazy"
+                allowFullScreen
+                src="https://www.google.com/maps?q=Paisley+Abbey&output=embed"
+              />
+              <a
+                className="btn btn-primary"
+                href="https://www.google.com/maps/search/?api=1&query=Paisley+Abbey"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open in Google Maps
+              </a>
+              <button
+                className="btn btn-light"
+                onClick={() => setShowRoute(false)}
+              >
+                Hide route
+              </button>
             </div>
           ) : (
-            // Otherwise, show the button for requesting directions.
-            <button className="btn btn-light" onClick={showDirections} disabled={!vendor}>
+            <button
+              className="btn btn-light"
+              onClick={showDirections}
+              disabled={!vendor}
+            >
               Show route to {selected}
             </button>
           )}

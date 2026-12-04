@@ -422,7 +422,7 @@ export function StallholderDashboard() {
   return (
     <>
       <DashHeader
-        eyebrow="STALLHOLDER WORKSPACE"
+        eyebrow="Stallholder Workspace"
         title={`Welcome, ${vendor?.businessName || user.name}.`}
         subtitle="Your application and approved business listing."
         // Only show the public profile link if the vendor is approved.
