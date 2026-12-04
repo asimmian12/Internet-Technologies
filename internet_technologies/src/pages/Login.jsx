@@ -16,7 +16,7 @@ export default function Login() {
   return (
     // Provides the shared layout and styling used by authentication pages.
     <AuthLayout
-      eyebrow="YOUR CHRISTMAS, TOGETHER"
+      eyebrow="Your Christmas, Together"
       title={<>Welcome back<br />to the magic.</>}
       text="Your favourite makers, memorable moments and a market day that feels like you."
     >
@@ -37,7 +37,7 @@ export default function Login() {
           label="Email address"
           type="email"
           name="email"
-          placeholder="you@example.com"
+          placeholder="asim.mian1234@gmail.com"
           value={form.email}
           onChange={handleChange}
           required

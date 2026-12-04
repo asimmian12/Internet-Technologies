@@ -15,7 +15,7 @@ export default function Register() {
   return (
     // AuthLayout provides the shared layout and design for authentication pages.
     <AuthLayout
-      eyebrow="MAKE IT YOUR MARKET"
+      eyebrow="Make it your market"
       title={<>More wonder.<br />Made personal.</>}
       text="Save the stalls you love. Find your festive favourites. Keep every magical plan in one place."
     >
@@ -36,7 +36,7 @@ export default function Register() {
           <Field
             label="First name"
             name="firstName"
-            placeholder="Alex"
+            placeholder="Asim"
             maxLength={100}
             value={form.firstName}
             onChange={handleChange}
@@ -45,7 +45,7 @@ export default function Register() {
           <Field
             label="Last name"
             name="lastName"
-            placeholder="Campbell"
+            placeholder="Mian"
             maxLength={100}
             value={form.lastName}
             onChange={handleChange}
@@ -58,7 +58,7 @@ export default function Register() {
           label="Email address"
           type="email"
           name="email"
-          placeholder="you@example.com"
+          placeholder="asim.mian1234@gmail.com"
           value={form.email}
           onChange={handleChange}
           required
