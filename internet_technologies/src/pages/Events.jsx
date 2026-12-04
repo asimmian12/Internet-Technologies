@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { PageHeader, Pill } from "../components/Ui.jsx";
 import { getCurrentUser, getEvents, getFavourites, saveEvent } from "../.config/api.js";
