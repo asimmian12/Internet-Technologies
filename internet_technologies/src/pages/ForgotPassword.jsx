@@ -47,7 +47,7 @@ export default function ForgotPassword() {
   return (
     // Provides the shared layout and styling for authentication pages.
     <AuthLayout
-      eyebrow="A LITTLE HELPING HAND"
+      eyebrow="A Little Helping Hand"
       title={<>Let's get you<br />back in.</>}
       text="The best moments are still waiting. We'll help you pick up where you left off."
     >
@@ -90,10 +90,6 @@ export default function ForgotPassword() {
         </form>
       )}
 
-      {/* Explain how password reset works in the current prototype. */}
-      <p className="muted" style={{ fontSize: ".8rem", marginTop: 16 }}>
-        Prototype note: email delivery is not connected, so the reset link is printed in the server terminal.
-      </p>
 
       {/* Provide a link for users who want to return to the sign-in page. */}
       <p style={{ textAlign: "center", marginTop: 24, fontSize: ".88rem" }}>
