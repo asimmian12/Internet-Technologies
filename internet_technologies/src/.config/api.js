@@ -196,8 +196,7 @@ export function saveEvent(id, saved) {
 }
 
 
-// ACCOUNT
-
+// Account
 // Retrieve the vendors saved by the current user.
 export function getFavourites() {
   return request("GET", "/api/account/favourites");
