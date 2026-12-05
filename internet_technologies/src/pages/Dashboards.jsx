@@ -84,6 +84,136 @@ function Loading({ error }) {
   return <p role={error ? "alert" : undefined} className="muted">{error || "Loading your dashboard..."}</p>;
 }
 
+
+// Displays the weather at Paisley Christmas Market.
+function WeatherCard() {
+  const [weather, setWeather] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=55.8456&longitude=-4.4239&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FLondon&forecast_days=3";
+
+    fetch(url)
+      .then((response) => {
+        if (!response.ok) throw new Error("Weather information is unavailable.");
+        return response.json();
+      })
+      .then(setWeather)
+      .catch((err) => setError(err.message));
+  }, []);
+
+  const descriptions = {
+    0: "Clear sky",
+    1: "Mainly clear",
+    2: "Partly cloudy",
+    3: "Overcast",
+    45: "Fog",
+    48: "Depositing rime fog",
+    51: "Light drizzle",
+    53: "Drizzle",
+    55: "Heavy drizzle",
+    56: "Freezing drizzle",
+    57: "Heavy freezing drizzle",
+    61: "Light rain",
+    63: "Rain",
+    65: "Heavy rain",
+    66: "Freezing rain",
+    67: "Heavy freezing rain",
+    71: "Light snow",
+    73: "Snow",
+    75: "Heavy snow",
+    77: "Snow grains",
+    80: "Light rain showers",
+    81: "Rain showers",
+    82: "Heavy rain showers",
+    85: "Snow showers",
+    86: "Heavy snow showers",
+    95: "Thunderstorm",
+    96: "Thunderstorm with hail",
+    99: "Heavy thunderstorm with hail",
+  };
+
+  if (error) return <p role="alert" className="muted">{error}</p>;
+  if (!weather) return <p className="muted">Loading Paisley weather...</p>;
+
+  const current = weather.current;
+  const daily = weather.daily;
+
+  return (
+    <section className="card panel" style={{ marginBottom: 24 }}>
+      <div className="panel-head">
+        <div>
+          <h2>Paisley weather</h2>
+          <p className="muted">Weather at the Christmas Market</p>
+        </div>
+        <span style={{ fontSize: "1.8rem" }}>🌤️</span>
+      </div>
+
+      <div className="grid-3" style={{ margin: "20px 0" }}>
+        <div className="tile">
+          <strong>{Math.round(current.temperature_2m)}°C</strong>
+          <span className="muted">Current temperature</span>
+        </div>
+
+        <div className="tile">
+          <strong>{Math.round(current.apparent_temperature)}°C</strong>
+          <span className="muted">Feels like</span>
+        </div>
+
+        <div className="tile">
+          <strong>{Math.round(current.wind_speed_10m)} km/h</strong>
+          <span className="muted">Wind speed</span>
+        </div>
+      </div>
+
+      <p style={{ marginBottom: 16 }}>
+        <strong>{descriptions[current.weather_code] || "Weather conditions"}</strong>
+        {" · "}
+        Humidity: {current.relative_humidity_2m}%
+        {" · "}
+        Rain: {current.precipitation} mm
+      </p>
+
+      <h3 style={{ marginBottom: 12 }}>Three-day forecast</h3>
+
+      <div className="grid-3">
+        {daily.time.map((day, index) => (
+          <div className="tile" key={day}>
+            <strong>
+              {index === 0
+                ? "Today"
+                : new Date(`${day}T12:00:00`).toLocaleDateString("en-GB", {
+                    weekday: "short",
+                  })}
+            </strong>
+
+            <p style={{ margin: "8px 0" }}>
+              {descriptions[daily.weather_code[index]] || "Conditions unavailable"}
+            </p>
+
+            <strong>
+              {Math.round(daily.temperature_2m_max[index])}° /
+              {" "}
+              {Math.round(daily.temperature_2m_min[index])}°
+            </strong>
+
+            <small className="muted" style={{ display: "block", marginTop: 6 }}>
+              Rain chance: {daily.precipitation_probability_max[index] ?? "N/A"}%
+            </small>
+          </div>
+        ))}
+      </div>
+
+      <small className="muted" style={{ display: "block", marginTop: 16 }}>
+        Weather data provided by{" "}
+        <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
+          Open-Meteo
+        </a>
+      </small>
+    </section>
+  );
+}
+
 // Dashboard displayed to visitors.
 export function VisitorDashboard() {
   // Get the logged-in user's details from the parent route.
@@ -114,6 +244,10 @@ export function VisitorDashboard() {
         <StatCard value={favourites.events.length} label="Saved events" />
         <StatCard value={announcements.length} label="Market announcements" />
       </div>
+
+      {/* Weather API */}
+      {/* Display the weather information. */}
+      <WeatherCard />
 
       <div className="two-col">
         {/* Display the vendors that the visitor has saved as favourites. */}
