@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 
 const router = Router();
@@ -6,6 +5,8 @@ const router = Router();
 // Retrieve the weather for Paisley.
 router.get("/", async (_req, res) => {
   try {
+    // OpenWeather API key is stored in the environment variables for security.
+    // Not sure whether JS has getenv() like in Php, so i used process.env.OPENWEATHER_API_KEY to get the key from the environment variables.
     const apiKey = process.env.OPENWEATHER_API_KEY;
     
     if (!apiKey) {
