@@ -7,7 +7,8 @@ const router = Router();
 router.get("/", async (_req, res) => {
   try {
     const apiKey = process.env.OPENWEATHER_API_KEY;
-
+    console.log("OpenWeather API key loaded:", Boolean(apiKey));
+    
     if (!apiKey) {
       return res.status(500).json({ message: "OpenWeather API key is missing." });
     }
