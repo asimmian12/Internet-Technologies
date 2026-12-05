@@ -5,7 +5,7 @@ import { Link, useOutletContext } from "react-router-dom";
 import {
   getAnnouncements, getDashboard, getFavourites, getVendorApplications,
   getMyApplication, createAnnouncement, createEvent, updateVendorApplication, updateVendor,
-  getMessages, getMessageRecipients, sendMessage,
+  getMessages, getMessageRecipients, sendMessage, getWeather,
 } from "../.config/api.js";
 
 // Import a function that provides the correct image for a market vendor.
@@ -85,59 +85,22 @@ function Loading({ error }) {
 }
 
 
+
 // Displays the weather at Paisley Christmas Market.
 function WeatherCard() {
   const [weather, setWeather] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const url = "https://api.open-meteo.com/v1/forecast?latitude=55.8456&longitude=-4.4239&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FLondon&forecast_days=3";
-
-    fetch(url)
-      .then((response) => {
-        if (!response.ok) throw new Error("Weather information is unavailable.");
-        return response.json();
-      })
+    getWeather()
       .then(setWeather)
       .catch((err) => setError(err.message));
   }, []);
 
-  const descriptions = {
-    0: "Clear sky",
-    1: "Mainly clear",
-    2: "Partly cloudy",
-    3: "Overcast",
-    45: "Fog",
-    48: "Depositing rime fog",
-    51: "Light drizzle",
-    53: "Drizzle",
-    55: "Heavy drizzle",
-    56: "Freezing drizzle",
-    57: "Heavy freezing drizzle",
-    61: "Light rain",
-    63: "Rain",
-    65: "Heavy rain",
-    66: "Freezing rain",
-    67: "Heavy freezing rain",
-    71: "Light snow",
-    73: "Snow",
-    75: "Heavy snow",
-    77: "Snow grains",
-    80: "Light rain showers",
-    81: "Rain showers",
-    82: "Heavy rain showers",
-    85: "Snow showers",
-    86: "Heavy snow showers",
-    95: "Thunderstorm",
-    96: "Thunderstorm with hail",
-    99: "Heavy thunderstorm with hail",
-  };
-
   if (error) return <p role="alert" className="muted">{error}</p>;
   if (!weather) return <p className="muted">Loading Paisley weather...</p>;
 
-  const current = weather.current;
-  const daily = weather.daily;
+  const { current, forecast } = weather;
 
   return (
     <section className="card panel" style={{ marginBottom: 24 }}>
@@ -146,59 +109,65 @@ function WeatherCard() {
           <h2>Paisley weather</h2>
           <p className="muted">Weather at the Christmas Market</p>
         </div>
-        <span style={{ fontSize: "1.8rem" }}>🌤️</span>
+        <img
+          src={`https://openweathermap.org/img/wn/${current.icon}@2x.png`}
+          alt={current.description}
+          style={{ width: 70, height: 70 }}
+        />
       </div>
 
       <div className="grid-3" style={{ margin: "20px 0" }}>
         <div className="tile">
-          <strong>{Math.round(current.temperature_2m)}°C</strong>
+          <strong>{Math.round(current.temperature)}°C</strong>
           <span className="muted">Current temperature</span>
         </div>
 
         <div className="tile">
-          <strong>{Math.round(current.apparent_temperature)}°C</strong>
+          <strong>{Math.round(current.feelsLike)}°C</strong>
           <span className="muted">Feels like</span>
         </div>
 
         <div className="tile">
-          <strong>{Math.round(current.wind_speed_10m)} km/h</strong>
+          <strong>{Math.round(current.windSpeed * 3.6)} km/h</strong>
           <span className="muted">Wind speed</span>
         </div>
       </div>
 
-      <p style={{ marginBottom: 16 }}>
-        <strong>{descriptions[current.weather_code] || "Weather conditions"}</strong>
+      <p style={{ marginBottom: 16, textTransform: "capitalize" }}>
+        <strong>{current.description}</strong>
         {" · "}
-        Humidity: {current.relative_humidity_2m}%
-        {" · "}
-        Rain: {current.precipitation} mm
+        Humidity: {current.humidity}%
       </p>
 
       <h3 style={{ marginBottom: 12 }}>Three-day forecast</h3>
 
       <div className="grid-3">
-        {daily.time.map((day, index) => (
-          <div className="tile" key={day}>
+        {forecast.map((day, index) => (
+          <div className="tile" key={day.date}>
             <strong>
               {index === 0
                 ? "Today"
-                : new Date(`${day}T12:00:00`).toLocaleDateString("en-GB", {
-                    weekday: "short",
-                  })}
+                : new Date(`${day.date}T12:00:00`).toLocaleDateString("en-GB", {
+                  weekday: "short",
+                })}
             </strong>
 
-            <p style={{ margin: "8px 0" }}>
-              {descriptions[daily.weather_code[index]] || "Conditions unavailable"}
+            <img
+              src={`https://openweathermap.org/img/wn/${day.icon}.png`}
+              alt={day.description}
+              style={{ width: 50, height: 50 }}
+            />
+
+            <p style={{ margin: "8px 0", textTransform: "capitalize" }}>
+              {day.description}
             </p>
 
             <strong>
-              {Math.round(daily.temperature_2m_max[index])}° /
-              {" "}
-              {Math.round(daily.temperature_2m_min[index])}°
+              {Math.round(day.max)}° / {Math.round(day.min)}°
             </strong>
 
             <small className="muted" style={{ display: "block", marginTop: 6 }}>
-              Rain chance: {daily.precipitation_probability_max[index] ?? "N/A"}%
+              Rain chance: {Math.round(day.rainChance * 100)}%
             </small>
           </div>
         ))}
@@ -206,8 +175,8 @@ function WeatherCard() {
 
       <small className="muted" style={{ display: "block", marginTop: 16 }}>
         Weather data provided by{" "}
-        <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
-          Open-Meteo
+        <a href="https://openweathermap.org/" target="_blank" rel="noreferrer">
+          OpenWeather
         </a>
       </small>
     </section>

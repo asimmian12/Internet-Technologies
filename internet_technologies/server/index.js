@@ -11,6 +11,8 @@ import accountRoutes from "./routes/account.js";
 import marketRoutes from "./routes/market.js";
 import messageRoutes from "./routes/messages.js";
 
+import weatherRoutes from "./routes/weather.js";
+
 // List the environment variables that must be available for the server to work.
 const required = ["MYSQL_HOST", "MYSQL_USER", "MYSQL_DATABASE", "JWT_SECRET"];
 
@@ -42,6 +44,7 @@ app.use("/api/events", eventRoutes);
 app.use("/api/account", accountRoutes);
 app.use("/api/market", marketRoutes);
 app.use("/api/messages", messageRoutes);
+app.use("/api/weather", weatherRoutes);
 
 // Handle errors that occur while processing API requests.
 app.use((error, _req, res, next) => {

@@ -274,3 +274,9 @@ export async function getVendorApplications() {
 export function updateVendorApplication(id, status) {
   return request("PATCH", `/api/account/vendor-applications/${id}`, { status });
 }
+
+// WEATHER
+// Retrieve Paisley's current weather and forecast.
+export async function getWeather() {
+  return request("GET", "/api/weather");
+}
