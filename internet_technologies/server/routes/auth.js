@@ -117,19 +117,20 @@ router.post("/login", async (req, res, next) => {
 
 // Request a password reset.
 router.post("/forgot-password", async (req, res, next) => {
+  // Trim and normalize the email address provided in the request body.
   const email = text(req.body?.email).toLowerCase();
 
+  // Validate the email format using a regular expression. If invalid, respond with a 400 status and an error message.
   if (!EMAIL_PATTERN.test(email)) {
+    // Respond with a 400 Bad Request status and a message indicating that the email address is invalid.
     return res.status(400).json({ message: "Enter a valid email address." });
   }
 
   try {
+    // Find the user by email in the database.
     const user = await findUserByEmail(email);
 
-    // Temporary diagnostic messages.
-    console.log("[Forgot Password] Account found:", Boolean(user));
-    console.log("[Forgot Password] Has password:", Boolean(user?.passwordHash));
-
+    // If the user exists and has a password hash, generate a reset token and send the reset email.
     if (user?.passwordHash) {
       const token = jwt.sign(
         { userId: user.id },
@@ -137,25 +138,23 @@ router.post("/forgot-password", async (req, res, next) => {
         { expiresIn: "1h" }
       );
 
+      // Generate the reset link to be sent in the email.
       const resetLink = `${CLIENT_URL}/reset-password?token=${token}`;
 
       try {
-        console.log("[Forgot Password] Calling EmailJS...");
-
         await sendEmail({
           to: email,
           resetLink
         });
-
       } catch (emailError) {
-        console.error("[EmailJS] Failed to send email:", emailError);
+        console.error("Password reset email could not be sent:", emailError.message);
       }
     }
-
+    // Regardless of whether the email exists, respond with a generic message to avoid revealing account existence.
     res.json({
       message: "If that email belongs to an account, a reset link has been sent. It works once and expires in one hour."
     });
-
+    
   } catch (error) {
     next(error);
   }
